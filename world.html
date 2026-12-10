@@ -1,10 +1,64 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><meta name="description" content="Explore Mukesh Babu's projects and interests in an interactive 3D portfolio museum."><title>The Portfolio Museum — Mukesh Babu</title><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="./assets/css/world.css"><link rel="stylesheet" href="./assets/css/world-theme.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js"}}</script></head>
-<body class="world-page"><main class="shell"><canvas id="scene" aria-label="Interactive three-dimensional portfolio museum"></canvas><div class="shade"></div>
-<header class="top"><a class="brand" href="./home-2d.html"><b>MB</b><span>MUKESH BABU<small>PORTFOLIO MUSEUM</small></span></a><div><span class="live"><i></i> INTERACTIVE EXPERIENCE</span><a class="exit" href="./home-2d.html">OPEN 2D PORTFOLIO ↗</a></div></header>
-<section class="intro" id="intro"><div class="intro-copy"><span class="eyebrow">A DIGITAL EXHIBITION · 2026</span><p class="overline">WELCOME TO MY WORLD</p><h1>Ideas become<br><em>experiences.</em></h1><p class="description">A small museum of projects, technology interests and things I'm learning. Open the book and take a guided journey, or step inside directly.</p><div class="actions"><button class="primary" id="play">PLAY INTRODUCTION <span>↗</span></button><button class="secondary" id="skip">SKIP INTRODUCTION</button></div><p class="hint">MOUSE · KEYBOARD · TOUCH SUPPORTED</p></div><div class="book-caption">VOL. 01 <span>THE PORTFOLIO OF MUKESH BABU</span></div></section>
-<section class="hud" id="hud" hidden><div class="place"><span class="eyebrow">YOU ARE EXPLORING</span><strong id="place-name">THE GRAND HALL</strong><small id="place-count">01 / 05</small></div><div class="controls"><button id="prev" aria-label="Previous exhibit">←</button><button id="next">NEXT EXHIBIT →</button><button id="mode">FREE EXPLORE</button><button id="help" aria-expanded="false">HELP ?</button></div></section>
-<aside class="help" id="help-box" hidden><button class="close" id="help-close" aria-label="Close help">×</button><span class="eyebrow">HOW TO EXPLORE</span><p><b>Guided:</b> use Next Exhibit to follow the route.</p><p><b>Free:</b> drag to look around, scroll to zoom, and select a glowing exhibit.</p><p><b>Keyboard:</b> Tab to reach controls, Enter to activate, Escape to close panels.</p><p><b>Touch:</b> drag the scene and tap an exhibit.</p></aside>
-<aside class="panel" id="panel" aria-live="polite" hidden><button class="close" id="panel-close" aria-label="Close exhibit">×</button><span class="eyebrow" id="panel-kicker"></span><h2 id="panel-title"></h2><p id="panel-description"></p><div class="panel-links" id="panel-links"></div></aside>
-<div class="footer" id="footer" hidden><span>DRAG TO LOOK AROUND</span><span>SELECT AN EXHIBIT TO EXPLORE</span><span>CHENNAI · INDIA</span></div>
-<section class="fallback" id="fallback"><span class="eyebrow">3D EXPERIENCE UNAVAILABLE</span><h1>Explore the portfolio<br><em>without WebGL.</em></h1><p>Your browser or network couldn't start the 3D scene. The rest of the portfolio is still available.</p><div><a href="./projects.html">VIEW PROJECTS ↗</a><a href="./ai-lab.html">VISIT AI LAB ↗</a><a href="./home-2d.html">BACK TO HOME ↗</a></div><small>The museum loads its 3D engine from a CDN. Try a modern browser with an internet connection.</small></section><div class="loading" id="loading">PREPARING THE MUSEUM…</div><noscript><p class="noscript">JavaScript is required for the 3D museum. <a href="./home-2d.html">Return to the standard portfolio.</a></p></noscript></main><script>window.addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT"&&e.target.type==="module"){document.querySelector("#fallback").style.display="block";document.querySelector("#loading").style.display="none";}},true);</script><script type="module" src="./assets/js/theme-v3.js"></script><script type="module" src="./assets/js/world.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151719">
+<meta name="description" content="Explore Mukesh Babu's portfolio through WORKBENCH, an interactive modular cyberdeck showcasing software, web and hardware-inspired projects.">
+
+<title>WORKBENCH — Mukesh Babu</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/world.css">
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js"}}</script>
+</head>
+<body class="world-page">
+<main class="shell">
+<canvas id="scene" aria-label="Interactive three-dimensional WORKBENCH portfolio. Select a project module to inspect it."></canvas>
+<div class="shade" aria-hidden="true"></div>
+<header class="top">
+<a class="brand" href="./home-2d.html" aria-label="Mukesh Babu, standard portfolio"><b>MB</b><span>MUKESH BABU<small>WORKBENCH / PORTFOLIO</small></span></a>
+<div><span class="live"><i></i> WORKSTATION READY</span><a class="exit" href="./home-2d.html">OPEN 2D PORTFOLIO ↗</a></div>
+</header>
+<section class="intro" id="intro">
+<div class="intro-copy">
+<span class="eyebrow">PERSONAL ENGINEERING WORKSTATION / 01</span>
+<p class="overline">WELCOME TO MY WORKBENCH</p>
+<h1>Built with<br><em>intent.</em></h1>
+<p class="description">A hands-on collection of software, interfaces, experiments and things I'm learning. Explore the modules on my desk to see what I've been building.</p>
+<div class="actions"><button class="primary" id="play">ENTER WORKBENCH <span>↗</span></button><button class="secondary" id="skip">SKIP INTRO</button></div>
+<p class="hint">MOUSE · KEYBOARD · TOUCH SUPPORTED</p>
+</div>
+<div class="book-caption">WORKBENCH / PERSONAL PORTFOLIO</div>
+</section>
+<section class="hud" id="hud" hidden>
+<div class="place"><span class="eyebrow">SELECTED MODULE</span><strong id="place-name">PROJECT WORKSTATION</strong><small id="place-count">01 / 09</small></div>
+<div class="controls"><button id="prev" aria-label="Previous module">← PREVIOUS</button><button id="next">NEXT MODULE →</button><button id="mode">FREE EXPLORE</button><button id="help" aria-expanded="false">HELP ?</button></div>
+</section>
+<aside class="help" id="help-box" hidden>
+<button class="close" id="help-close" aria-label="Close help">×</button><span class="eyebrow">HOW TO EXPLORE</span>
+<p><b>Guided:</b> use Previous / Next Module to move around the desk.</p>
+<p><b>Free:</b> drag to orbit, scroll to zoom, and select a module to inspect it.</p>
+<p><b>Keyboard:</b> Tab to reach controls, Enter to activate, Escape to close panels.</p>
+<p><b>Touch:</b> drag the desk and tap a module.</p>
+</aside>
+<aside class="panel" id="panel" aria-live="polite" hidden>
+<button class="close" id="panel-close" aria-label="Close module details">×</button><span class="eyebrow" id="panel-kicker"></span><h2 id="panel-title"></h2><p id="panel-description"></p><div class="panel-links" id="panel-links"></div>
+</aside>
+<div class="footer" id="footer" hidden><span>DRAG TO ORBIT</span><span>SELECT A MODULE TO INSPECT</span><span>CHENNAI · INDIA</span></div>
+<section class="fallback" id="fallback">
+<span class="eyebrow">3D EXPERIENCE UNAVAILABLE</span><h1>Explore the portfolio<br><em>without WebGL.</em></h1>
+<p>Your browser or network couldn't start the 3D scene. The rest of the portfolio is still available.</p>
+<div><a href="./projects.html">VIEW PROJECTS ↗</a><a href="./ai-lab.html">VISIT AI LAB ↗</a><a href="./home-2d.html">BACK TO HOME ↗</a></div>
+<small>The 3D workbench loads its engine from a CDN. Try a modern browser with an internet connection.</small>
+</section>
+<div class="loading" id="loading">PREPARING WORKBENCH…</div>
+<noscript><p class="noscript">JavaScript is required for the 3D workbench. <a href="./home-2d.html">Return to the standard portfolio.</a></p></noscript>
+</main>
+<script>window.addEventListener("error",function(e){if(e.target&&e.target.tagName==="SCRIPT"&&e.target.type==="module"){const f=document.querySelector("#fallback"),l=document.querySelector("#loading");if(f)f.style.display="block";if(l)l.style.display="none";}},true);window.addEventListener("unhandledrejection",function(){const f=document.querySelector("#fallback"),l=document.querySelector("#loading");if(f)f.style.display="block";if(l)l.style.display="none";});</script>
+<script type="module" src="./assets/js/world.js"></script>
+</body>
+</html>
