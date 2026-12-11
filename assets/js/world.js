@@ -144,7 +144,8 @@ function setupEnvironment(){
  envTexture=pmrem.fromScene(room,.04).texture;
  scene.environment=envTexture;
  room.dispose();
- pmrem.compileEquirectangularShader();
+ pmrem.dispose();
+ pmrem=null;
 }
 function init(){
  if(!canvas||!window.WebGLRenderingContext)throw new Error('WebGL is not available');
@@ -161,33 +162,37 @@ function init(){
  buildDesk();buildModules();
  raycaster=new THREE.Raycaster();pointer=new THREE.Vector2();
  addEventListener('resize',resize);
+ document.addEventListener('visibilitychange',visibilityChange);
+ canvas.addEventListener('webglcontextlost',contextLost,false);
  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);canvas.addEventListener('click',canvasClick);canvas.addEventListener('wheel',wheel,{passive:false});
  $('#play').addEventListener('click',enterWorkbench);$('#skip').addEventListener('click',skipIntro);
  $('#prev').addEventListener('click',()=>goStop((stopIndex+stops.length-1)%stops.length));$('#next').addEventListener('click',()=>goStop((stopIndex+1)%stops.length));
  $('#mode').addEventListener('click',toggleMode);$('#panel-close').addEventListener('click',closePanel);$('#help').addEventListener('click',toggleHelp);$('#help-close').addEventListener('click',toggleHelp);
  document.addEventListener('keydown',keyDown);
- fallback.style.display='none';loading.textContent='WORKBENCH READY';animate();
+ fallback.style.display='none';loading.textContent='WORKBENCH READY';invalidate();
 }
-function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight,false)}
+function resize(){if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight,false);invalidate()}
+function visibilityChange(){if(document.hidden){if(frame){cancelAnimationFrame(frame);frame=0}}else invalidate()}
+function contextLost(e){e.preventDefault();showFallback(new Error('WebGL context lost'))}
+function invalidate(){if(!renderer||!scene||!camera||document.hidden||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(renderer&&scene&&camera)renderer.render(scene,camera)})}
 function reveal(){ $('#intro').hidden=true;$('#hud').hidden=false;$('#footer').hidden=false;loading.style.display='none';}
-function enterWorkbench(){if(started)return;started=true;reveal();const s=stops[0];gsap.to(camera.position,{x:s.cam[0],y:s.cam[1],z:s.cam[2],duration:reduced?0:1.25,ease:'power2.inOut'});gsap.to(target,{x:s.look[0],y:s.look[1],z:s.look[2],duration:reduced?0:1.25,ease:'power2.inOut',onUpdate:()=>camera.lookAt(target)});stopIndex=0;updateHud()}
-function skipIntro(){if(started)return;started=true;reveal();stopIndex=0;camera.position.set(...stops[0].cam);target.set(...stops[0].look);camera.lookAt(target);updateHud()}
+function enterWorkbench(){if(started)return;started=true;reveal();const s=stops[0];gsap.to(camera.position,{x:s.cam[0],y:s.cam[1],z:s.cam[2],duration:reduced?0:1.25,ease:'power2.inOut',onUpdate:invalidate,onComplete:invalidate});gsap.to(target,{x:s.look[0],y:s.look[1],z:s.look[2],duration:reduced?0:1.25,ease:'power2.inOut',onUpdate:()=>{camera.lookAt(target);invalidate()},onComplete:invalidate});stopIndex=0;updateHud();invalidate()}
+function skipIntro(){if(started)return;started=true;reveal();stopIndex=0;camera.position.set(...stops[0].cam);target.set(...stops[0].look);camera.lookAt(target);updateHud();invalidate()}
 function updateHud(){$('#place-name').textContent=stops[stopIndex].name;$('#place-count').textContent=String(stopIndex+1).padStart(2,'0')+' / '+String(stops.length).padStart(2,'0')}
-function goStop(i){if(!started)return;stopIndex=i;free=false;$('#mode').textContent='FREE EXPLORE';updateHud();closePanel();const s=stops[i],d=reduced?0:1.05;gsap.to(camera.position,{x:s.cam[0],y:s.cam[1],z:s.cam[2],duration:d,ease:'power2.inOut'});gsap.to(target,{x:s.look[0],y:s.look[1],z:s.look[2],duration:d,ease:'power2.inOut',onUpdate:()=>camera.lookAt(target)});spherical.setFromVector3(camera.position.clone().sub(target))}
+function goStop(i){if(!started)return;stopIndex=i;free=false;$('#mode').textContent='FREE EXPLORE';updateHud();closePanel();const s=stops[i],d=reduced?0:1.05;gsap.to(camera.position,{x:s.cam[0],y:s.cam[1],z:s.cam[2],duration:d,ease:'power2.inOut',onUpdate:invalidate,onComplete:invalidate});gsap.to(target,{x:s.look[0],y:s.look[1],z:s.look[2],duration:d,ease:'power2.inOut',onUpdate:()=>{camera.lookAt(target);invalidate()},onComplete:invalidate});spherical.setFromVector3(camera.position.clone().sub(target));invalidate()}
 function toggleMode(){free=!free;$('#mode').textContent=free?'GUIDED MODE':'FREE EXPLORE';if(free){spherical.setFromVector3(camera.position.clone().sub(target));$('#place-name').textContent='FREE EXPLORATION'}else goStop(stopIndex)}
 function pointerDown(e){if(!started||!free||e.button!==0)return;drag={x:e.clientX,y:e.clientY};dragged=false;canvas.setPointerCapture?.(e.pointerId)}
 function pointerUp(){drag=null}
 function pointerMove(e){
  const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;
- if(drag&&free){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)dragged=true;spherical.theta-=dx*.004;spherical.phi=THREE.MathUtils.clamp(spherical.phi+dy*.003,.48,1.48);camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));camera.lookAt(target);drag.x=e.clientX;drag.y=e.clientY;return}
+ if(drag&&free){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)dragged=true;spherical.theta-=dx*.004;spherical.phi=THREE.MathUtils.clamp(spherical.phi+dy*.003,.48,1.48);camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));camera.lookAt(target);invalidate();drag.x=e.clientX;drag.y=e.clientY;return}
  if(!started)return;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(clickables,false);hovered=hit.length?hit[0].object:null;canvas.style.cursor=hovered?'pointer':free?'grab':'default';
 }
 function canvasClick(e){if(!started)return;if(dragged){dragged=false;return;}const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(clickables,false);if(hit.length)openPanel(hit[0].object.userData.payload)}
-function wheel(e){if(!started||!free)return;e.preventDefault();spherical.radius=THREE.MathUtils.clamp(spherical.radius+e.deltaY*.012,9,29);camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));camera.lookAt(target)}
+function wheel(e){if(!started||!free)return;e.preventDefault();spherical.radius=THREE.MathUtils.clamp(spherical.radius+e.deltaY*.012,9,29);camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));camera.lookAt(target);invalidate()}
 function openPanel(d){if(!d)return;$('#panel-kicker').textContent=d.kicker;$('#panel-title').textContent=d.title;$('#panel-description').textContent=d.description;const links=$('#panel-links');links.replaceChildren();(d.links||[]).forEach(([name,href])=>{const a=document.createElement('a');a.href=href;a.textContent=name+' ↗';if(/^https?:/.test(href)){a.target='_blank';a.rel='noopener noreferrer'}links.append(a)});$('#panel').hidden=false;$('#help-box').hidden=true}
 function closePanel(){$('#panel').hidden=true}
 function toggleHelp(){$('#help-box').hidden=!$('#help-box').hidden;$('#help').setAttribute('aria-expanded',String(!$('#help-box').hidden))}
-function keyDown(e){if(e.key==='Escape'){closePanel();$('#help-box').hidden=true}if(!started||!free)return;if(e.key==='ArrowLeft')spherical.theta+=.06;if(e.key==='ArrowRight')spherical.theta-=.06;if(e.key==='ArrowUp')spherical.phi=THREE.MathUtils.clamp(spherical.phi-.04,.48,1.48);if(e.key==='ArrowDown')spherical.phi=THREE.MathUtils.clamp(spherical.phi+.04,.48,1.48);camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));camera.lookAt(target)}
-function animate(){frame=requestAnimationFrame(animate);if(!renderer||!scene||!camera)return;renderer.render(scene,camera)}
-function showFallback(err){console.error('WORKBENCH initialisation failed:',err);if(canvas)canvas.style.display='none';if(loading)loading.style.display='none';if(fallback)fallback.style.display='block';if(frame)cancelAnimationFrame(frame);if(renderer){renderer.dispose();renderer=null}}
+function keyDown(e){if(e.key==='Escape'){closePanel();$('#help-box').hidden=true}if(!started||!free)return;if(e.key==='ArrowLeft')spherical.theta+=.06;if(e.key==='ArrowRight')spherical.theta-=.06;if(e.key==='ArrowUp')spherical.phi=THREE.MathUtils.clamp(spherical.phi-.04,.48,1.48);if(e.key==='ArrowDown')spherical.phi=THREE.MathUtils.clamp(spherical.phi+.04,.48,1.48);camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(spherical));camera.lookAt(target);invalidate()}
+function showFallback(err){console.error('WORKBENCH initialisation failed:',err);if(canvas)canvas.style.display='none';if(loading)loading.style.display='none';if(fallback)fallback.style.display='block';if(frame){cancelAnimationFrame(frame);frame=0}if(renderer){renderer.dispose();renderer=null}if(envTexture){envTexture.dispose();envTexture=null}if(pmrem){pmrem.dispose();pmrem=null}}
 try{init()}catch(err){showFallback(err)}
